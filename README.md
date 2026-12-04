@@ -2,11 +2,11 @@
 
 Real-time WebGL / Three.js visual experiments.
 
-Live: https://www.bennhuang.com/gallery/
+Live: https://bennhuang.com/gallery/
 
 ## Scenes
 
-- [`rainy-alley`](./rainy-alley) — Night alley study in Three.js WebGL2 with planar wet-cobblestone reflections, GTAO, bullet-time spark freeze, and hidden-line wireframe wipe. ([live demo](https://www.bennhuang.com/gallery/rainy-alley/))
+- [`rainy-alley`](./rainy-alley) — Night alley study in Three.js WebGL2 with planar wet-cobblestone reflections, GTAO, bullet-time spark freeze, and hidden-line wireframe wipe. ([live demo](https://bennhuang.com/gallery/rainy-alley/))
 
 ## Local development
 

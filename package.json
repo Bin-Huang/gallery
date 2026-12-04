@@ -1,0 +1,8 @@
+{
+  "name": "gallery",
+  "private": true,
+  "scripts": {
+    "build": "pnpm --dir rainy-alley build && rm -rf _site && mkdir -p _site/gallery/rainy-alley && cp index.html _site/gallery/index.html && cp -R rainy-alley/dist/* _site/gallery/rainy-alley/ && cp rainy-alley/preview.jpg _site/gallery/rainy-alley/preview.jpg",
+    "deploy": "pnpm run build && wrangler deploy"
+  }
+}
