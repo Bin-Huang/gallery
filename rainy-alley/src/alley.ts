@@ -27,6 +27,7 @@ import {
   InstancedBufferAttribute,
   BoxGeometry,
   MathUtils,
+  LoadingManager,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
@@ -124,18 +125,16 @@ export function createSoftBeamCone(opts: {
   return { mesh, material: mat };
 }
 
-export async function loadAllAlleyAssets(onProgress?: (loaded: number, total: number) => void) {
+export async function loadAllAlleyAssets(onProgress?: (pct: number) => void) {
   const base = import.meta.env.BASE_URL;
-  const gltfLoader = new GLTFLoader();
-  const texLoader = new TextureLoader();
-  const rgbeLoader = new RGBELoader();
-
-  const total = MODEL_NAMES.length + 6;
-  let done = 0;
-  const tick = () => {
-    done += 1;
-    onProgress?.(done, total);
+  const manager = new LoadingManager();
+  manager.onProgress = (_url, loaded, total) => {
+    if (total > 0) onProgress?.(Math.min(99, Math.round((loaded / total) * 100)));
   };
+
+  const gltfLoader = new GLTFLoader(manager);
+  const texLoader = new TextureLoader(manager);
+  const rgbeLoader = new RGBELoader(manager);
 
   const models: Record<string, Scene | Group> = {};
   await Promise.all(
@@ -150,7 +149,6 @@ export async function loadAllAlleyAssets(onProgress?: (loaded: number, total: nu
       }
       makeGltfMaterialsWet(gltf.scene, 0.24);
       models[name] = gltf.scene;
-      tick();
     }),
   );
 
@@ -159,7 +157,6 @@ export async function loadAllAlleyAssets(onProgress?: (loaded: number, total: nu
     t.wrapS = t.wrapT = RepeatWrapping;
     t.colorSpace = srgb ? SRGBColorSpace : LinearSRGBColorSpace;
     t.anisotropy = 8;
-    tick();
     return t;
   };
 
@@ -169,11 +166,10 @@ export async function loadAllAlleyAssets(onProgress?: (loaded: number, total: nu
     loadTex("ph/textures/cobblestone_embedded_asphalt/Rough.jpg", false),
     loadTex("ph/textures/cobblestone_embedded_asphalt/AO.jpg", false),
     loadTex("ph/textures/cobblestone_embedded_asphalt/Displacement.jpg", false),
-    rgbeLoader.loadAsync(`${base}ph/hdri/cobblestone_street_night_2k.hdr`).then((tex) => {
-      tick();
-      return tex;
-    }),
+    rgbeLoader.loadAsync(`${base}ph/hdri/cobblestone_street_night_1k.hdr`),
   ]);
+
+  onProgress?.(100);
 
   return {
     models,

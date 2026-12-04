@@ -29,6 +29,12 @@ const MODELS = [
   "modular_chainlink_fence",
 ];
 
+const HERO_MODELS = new Set([
+  "modular_urban_apartments_facade",
+  "modular_factory_facade",
+  "covered_car",
+]);
+
 const ROAD_MAPS = ["Diffuse", "nor_gl", "Rough", "AO", "Displacement"];
 
 async function fetchJson(url) {
@@ -68,7 +74,7 @@ async function collectJpegs(dir, out = []) {
   return out;
 }
 
-async function optimizeLargeJpegs() {
+async function optimizeTextures() {
   let sharpMod;
   try {
     sharpMod = (await import("sharp")).default;
@@ -77,18 +83,32 @@ async function optimizeLargeJpegs() {
   }
   const files = await collectJpegs(PH_DIR);
   let savedBytes = 0;
+
   await runPool(files, 4, async (file) => {
-    const st = await fs.stat(file);
-    if (st.size < 900 * 1024) return;
+    const rel = path.relative(PH_DIR, file);
+    const isRoad = rel.startsWith("textures/");
+    const modelName = rel.startsWith("models/") ? rel.split(path.sep)[1] : "";
+    const isHero = HERO_MODELS.has(modelName);
+
+    const maxDim = isRoad ? 2560 : isHero ? 2048 : 1024;
+    const quality = isRoad ? 80 : isHero ? 78 : 74;
+
     const input = await fs.readFile(file);
-    const out = await sharpMod(input).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
-    if (out.length < input.length * 0.9) {
+    const img = sharpMod(input);
+    const meta = await img.metadata();
+    let pipe = img;
+    if ((meta.width && meta.width > maxDim) || (meta.height && meta.height > maxDim)) {
+      pipe = pipe.resize(maxDim, maxDim, { fit: "inside", withoutEnlargement: true });
+    }
+    const out = await pipe.jpeg({ quality, mozjpeg: true }).toBuffer();
+    if (out.length < input.length * 0.92) {
       await fs.writeFile(file, out);
       savedBytes += input.length - out.length;
     }
   });
+
   if (savedBytes > 0) {
-    console.log(`compressed jpegs (-${(savedBytes / 1024 / 1024).toFixed(1)} MB)`);
+    console.log(`optimized textures (-${(savedBytes / 1024 / 1024).toFixed(1)} MB)`);
   }
 }
 
@@ -117,9 +137,9 @@ async function main() {
   }
 
   const hdriMeta = await fetchJson("https://api.polyhaven.com/files/cobblestone_street_night");
-  const hdriUrl = hdriMeta?.hdri?.["2k"]?.hdr?.url;
-  if (!hdriUrl) throw new Error("missing 2k hdr for cobblestone_street_night");
-  tasks.push({ url: hdriUrl, dest: path.join(PH_DIR, "hdri/cobblestone_street_night_2k.hdr") });
+  const hdriUrl = hdriMeta?.hdri?.["1k"]?.hdr?.url;
+  if (!hdriUrl) throw new Error("missing 1k hdr for cobblestone_street_night");
+  tasks.push({ url: hdriUrl, dest: path.join(PH_DIR, "hdri/cobblestone_street_night_1k.hdr") });
 
   let downloaded = 0;
   await runPool(tasks, 6, async (t) => {
@@ -128,7 +148,7 @@ async function main() {
   });
 
   console.log(`assets ready (${tasks.length} files, ${downloaded} newly downloaded)`);
-  await optimizeLargeJpegs();
+  await optimizeTextures();
 }
 
 main().catch((err) => {

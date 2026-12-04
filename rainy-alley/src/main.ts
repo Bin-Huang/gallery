@@ -282,9 +282,9 @@ function evaluateBreakdownWipe(tLoop: number): WipeState {
 }
 
 async function boot() {
-  const loaded = await loadAllAlleyAssets((done, total) => {
-    if (loaderTextEl) loaderTextEl.textContent = `LOADING ASSETS · ${done} / ${total}`;
-    if (loaderFillEl) loaderFillEl.style.width = `${Math.round((done / total) * 100)}%`;
+  const loaded = await loadAllAlleyAssets((pct) => {
+    if (loaderTextEl) loaderTextEl.textContent = `LOADING ASSETS · ${pct}%`;
+    if (loaderFillEl) loaderFillEl.style.width = `${pct}%`;
   });
 
   const pmrem = new PMREMGenerator(renderer);
