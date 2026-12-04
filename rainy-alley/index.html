@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02:14 AM · Rainy Alley (Three.js WebGL2)</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #030508;
+        font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+        user-select: none;
+      }
+      #app { position: relative; width: 100vw; height: 100vh; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #loader {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+        justify-content: center;
+        color: rgba(210, 222, 240, 0.78);
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        background: #030508;
+        z-index: 20;
+        transition: opacity 0.35s ease;
+      }
+      #loader.hidden { opacity: 0; pointer-events: none; }
+      #loader-bar {
+        width: 200px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      #loader-fill {
+        width: 0%;
+        height: 100%;
+        background: #6ad8ff;
+        transition: width 0.15s ease;
+      }
+      #hud {
+        position: absolute;
+        bottom: 18px;
+        left: 24px;
+        right: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        color: rgba(220, 230, 245, 0.7);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        z-index: 10;
+      }
+      body.clean #hud, body.clean #loader { display: none !important; }
+      #breakdown-pill {
+        position: absolute;
+        top: 26px;
+        left: 28px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(6, 10, 18, 0.72);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(110, 232, 255, 0.32);
+        color: rgba(230, 246, 255, 0.94);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.09em;
+        opacity: 0;
+        transform: translateY(-4px);
+        pointer-events: none;
+        z-index: 15;
+      }
+      #breakdown-pill .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #5ce8ff;
+        box-shadow: 0 0 10px #5ce8ff;
+      }
+      .controls {
+        pointer-events: auto;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        background: rgba(8, 11, 18, 0.68);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 6px 12px;
+        border-radius: 999px;
+      }
+      .controls button {
+        background: transparent;
+        border: none;
+        color: rgba(235, 242, 255, 0.88);
+        cursor: pointer;
+        font-size: 11px;
+        font-family: inherit;
+        padding: 3px 8px;
+        border-radius: 999px;
+      }
+      .controls button.active, .controls button:hover {
+        background: rgba(255, 175, 90, 0.22);
+        color: #ffd39b;
+      }
+      input[type="range"] { width: 150px; accent-color: #ffaf5a; }
+      @media (max-width: 680px) {
+        .hud-title { display: none; }
+        #hud { justify-content: center; left: 12px; right: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="loader">
+        <div id="loader-text">LOADING ASSETS · 0 / 27</div>
+        <div id="loader-bar"><div id="loader-fill"></div></div>
+      </div>
+      <div id="breakdown-pill"><span class="dot"></span><span id="pill-text">THREE.JS WebGL2 · LIVE 3D WIREFRAME + GTAO</span></div>
+      <div id="hud">
+        <div class="hud-title">02:14 AM · WET ALLEY · 4K PBR + GTAO</div>
+        <div class="controls">
+          <button id="btn-play" class="active">PLAY</button>
+          <input id="scrub" type="range" min="0" max="20" step="0.01" value="0" />
+          <span id="time-label">00.0s</span>
+          <button id="btn-cam">CINEMA CAM</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

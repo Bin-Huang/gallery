@@ -1,0 +1,7 @@
+node_modules/
+dist/
+_site/
+**/public/ph/
+**/out/
+.DS_Store
+*.log
